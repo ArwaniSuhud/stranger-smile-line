@@ -37,6 +37,11 @@ def main() -> None:
     with open(entry_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(SENTENCE + "\n")
     os.chmod(entry_path, 0o644)
+    # Read back what was written: fail loudly if the file on disk ever
+    # differs from the validated sentence (e.g. a partial write).
+    with open(entry_path, "r", encoding="utf-8", newline="\n") as handle:
+        if handle.read() != SENTENCE + "\n":
+            raise ValueError("entry.txt on disk does not match the sentence")
 
 
 if __name__ == "__main__":
