@@ -13,8 +13,24 @@ SENTENCE = (
     "free compliment of the day \u2014 no purchase necessary."
 )
 
+# A one-sentence entry must stay a single short line: fail loudly rather
+# than silently writing an over-long or multi-line sentence.
+MAX_LENGTH = 280
+
+
+def validate(sentence: str) -> None:
+    if not sentence or sentence != sentence.strip():
+        raise ValueError("entry sentence must be non-empty with no leading/trailing whitespace")
+    if "\n" in sentence or "\r" in sentence:
+        raise ValueError("entry sentence must be a single line")
+    if len(sentence) > MAX_LENGTH:
+        raise ValueError(
+            f"entry sentence is {len(sentence)} chars, over the {MAX_LENGTH}-char limit"
+        )
+
 
 def main() -> None:
+    validate(SENTENCE)
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     entry_path = os.path.join(output_dir, "entry.txt")
